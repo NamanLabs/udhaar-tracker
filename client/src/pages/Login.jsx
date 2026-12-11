@@ -1,0 +1,47 @@
+import { useState } from 'react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
+
+export default function Login() {
+  const { user, login } = useAuth();
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ email: '', password: '' });
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  if (user) return <Navigate to="/" replace />;
+
+  const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setBusy(true);
+    try {
+      await login(form);
+      navigate('/');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="card auth-card">
+      <h1>Log in</h1>
+      <p className="muted">Track who owes you, and what they have paid back.</p>
+      <form onSubmit={onSubmit}>
+        <label>Email
+          <input name="email" type="email" value={form.email} onChange={onChange} required autoFocus />
+        </label>
+        <label>Password
+          <input name="password" type="password" value={form.password} onChange={onChange} required />
+        </label>
+        {error && <p className="error">{error}</p>}
+        <button className="btn" disabled={busy}>{busy ? 'Logging in...' : 'Log in'}</button>
+      </form>
+      <p className="muted">No account? <Link to="/register">Register</Link></p>
+    </div>
+  );
+}
