@@ -6,8 +6,8 @@ const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 exports.create = async (req, res, next) => {
   try {
-    const { name, phone, address } = req.body;
-    const customer = await Customer.create({ name, phone, address, owner: req.user._id });
+    const { name, phone, address, kind } = req.body;
+    const customer = await Customer.create({ name, phone, address, kind, owner: req.user._id });
     res.status(201).json({ customer: { ...customer.toObject(), balance: 0 } });
   } catch (err) {
     next(err);
@@ -60,10 +60,10 @@ exports.getOne = async (req, res, next) => {
 
 exports.update = async (req, res, next) => {
   try {
-    const { name, phone, address } = req.body;
+    const { name, phone, address, kind } = req.body;
     const customer = await Customer.findOneAndUpdate(
       { _id: req.params.id, owner: req.user._id },
-      { name, phone, address },
+      { name, phone, address, kind },
       { new: true, runValidators: true, omitUndefined: true }
     );
     if (!customer) return res.status(404).json({ message: 'Customer not found' });

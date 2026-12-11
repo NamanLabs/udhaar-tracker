@@ -11,11 +11,13 @@ const phoneRule = body('phone')
   .matches(/^[0-9+\-\s]{7,15}$/)
   .withMessage('Enter a valid phone number');
 
+const kindRule = body('kind').optional().isIn(['customer', 'supplier']).withMessage('Kind must be customer or supplier');
+
 router.use(auth);
 
 router.post(
   '/',
-  [body('name').trim().notEmpty().withMessage('Name is required'), phoneRule],
+  [body('name').trim().notEmpty().withMessage('Name is required'), phoneRule, kindRule],
   validate,
   customer.create
 );
@@ -24,7 +26,7 @@ router.get('/', customer.list);
 router.get('/:id', [idRule], validate, customer.getOne);
 router.put(
   '/:id',
-  [idRule, body('name').optional().trim().notEmpty().withMessage('Name cannot be empty'), phoneRule],
+  [idRule, body('name').optional().trim().notEmpty().withMessage('Name cannot be empty'), phoneRule, kindRule],
   validate,
   customer.update
 );
@@ -38,6 +40,7 @@ router.post(
     body('amount').isFloat({ gt: 0 }).withMessage('Amount must be greater than 0').toFloat(),
     body('note').optional().trim().isLength({ max: 200 }).withMessage('Note is too long (max 200)'),
     body('date').optional().isISO8601().withMessage('Invalid date'),
+    body('dueDate').optional({ values: 'falsy' }).isISO8601().withMessage('Invalid due date'),
   ],
   validate,
   transaction.add

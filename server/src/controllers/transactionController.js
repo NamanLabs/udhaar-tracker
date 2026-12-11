@@ -7,12 +7,13 @@ exports.add = async (req, res, next) => {
     const customer = await Customer.findOne({ _id: req.params.id, owner: req.user._id });
     if (!customer) return res.status(404).json({ message: 'Customer not found' });
 
-    const { type, amount, note, date } = req.body;
+    const { type, amount, note, date, dueDate } = req.body;
     const transaction = await Transaction.create({
       type,
       amount,
       note,
       date,
+      dueDate,
       customer: customer._id,
       owner: req.user._id,
     });
