@@ -9,7 +9,7 @@ export default function Customers() {
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [form, setForm] = useState({ name: '', phone: '' });
+  const [form, setForm] = useState({ name: '', phone: '', kind: 'customer' });
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -40,7 +40,7 @@ export default function Customers() {
     setSaving(true);
     try {
       await api.customers.create(form);
-      setForm({ name: '', phone: '' });
+      setForm({ name: '', phone: '', kind: 'customer' });
       await load();
     } catch (err) {
       setFormError(err.message);
@@ -56,6 +56,7 @@ export default function Customers() {
       <form className="card inline-form" onSubmit={onAdd}>
         <input placeholder="Customer name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
         <input placeholder="Phone (optional)" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+        <select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}><option value="customer">Customer (owes me)</option><option value="supplier">Supplier (I owe)</option></select>
         <button className="btn" disabled={saving}>{saving ? 'Adding...' : 'Add customer'}</button>
         {formError && <p className="error full">{formError}</p>}
       </form>
@@ -81,9 +82,9 @@ export default function Customers() {
               <li key={c._id}>
                 <div>
                   <Link to={`/customers/${c._id}`}>{c.name}</Link>
-                  {c.phone && <div className="muted small">{c.phone}</div>}
+                  <div className="muted small">{c.kind === "supplier" ? "Supplier" : "Customer"}{c.phone ? " \u00b7 " + c.phone : ""}</div>
                 </div>
-                <Balance value={c.balance} />
+                <Balance value={c.balance} kind={c.kind} />
               </li>
             ))}
           </ul>

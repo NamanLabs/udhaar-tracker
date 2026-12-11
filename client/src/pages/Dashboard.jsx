@@ -3,11 +3,36 @@ import { Link } from 'react-router-dom';
 import { api } from '../services/api.js';
 import { money } from '../utils/format.js';
 
-function Stat({ label, value, tone }) {
-  return (
-    <div className="card stat">
+function Stat({ label, value, tone, to }) {
+  const body = (
+    <>
       <span className="muted">{label}</span>
       <strong className={tone}>{value}</strong>
+    </>
+  );
+  return to ? (
+    <Link to={to} className="card stat stat-link">{body}</Link>
+  ) : (
+    <div className="card stat">{body}</div>
+  );
+}
+
+function PartyList({ title, items, tone, emptyText }) {
+  return (
+    <div className="card">
+      <h2>{title}</h2>
+      {items.length === 0 ? (
+        <p className="muted">{emptyText}</p>
+      ) : (
+        <ul className="list">
+          {items.map((p) => (
+            <li key={p._id}>
+              <Link to={`/customers/${p._id}`}>{p.name}</Link>
+              <strong className={tone}>{money(p.balance)}</strong>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -23,7 +48,7 @@ export default function Dashboard() {
   if (error) return <p className="error">{error}</p>;
   if (!data) return <p className="muted">Loading...</p>;
 
-  if (data.totalCustomers === 0) {
+  if (data.totalParties === 0) {
     return (
       <div className="card empty">
         <h2>No customers yet</h2>
@@ -33,31 +58,21 @@ export default function Dashboard() {
     );
   }
 
+  const urgent = data.reminders.overdue + data.reminders.today;
+
   return (
     <>
       <h1>Dashboard</h1>
       <div className="stats">
-        <Stat label="Total outstanding" value={money(data.totalOutstanding)} tone="due-text" />
-        <Stat label="Customers with dues" value={`${data.customersWithDue} of ${data.totalCustomers}`} />
+        <Stat label="To collect" value={money(data.totalOutstanding)} tone="due-text" />
+        <Stat label="To pay" value={money(data.totalPayable)} tone="payable-text" />
+        <Stat label="Overdue / due today" value={urgent} tone={urgent ? 'due-text' : 'clear-text'} to="/reminders" />
         <Stat label="Credit given this month" value={money(data.thisMonth.creditGiven)} />
         <Stat label="Payments received this month" value={money(data.thisMonth.paymentsReceived)} tone="clear-text" />
       </div>
 
-      <div className="card">
-        <h2>Top debtors</h2>
-        {data.topDebtors.length === 0 ? (
-          <p className="muted">Nobody owes you anything right now.</p>
-        ) : (
-          <ul className="list">
-            {data.topDebtors.map((c) => (
-              <li key={c._id}>
-                <Link to={`/customers/${c._id}`}>{c.name}</Link>
-                <strong className="due-text">{money(c.balance)}</strong>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <PartyList title="Collect from" items={data.topDebtors} tone="due-text" emptyText="Nobody owes you anything right now." />
+      <PartyList title="Pay to" items={data.topPayables} tone="payable-text" emptyText="You do not owe any supplier right now." />
     </>
   );
 }

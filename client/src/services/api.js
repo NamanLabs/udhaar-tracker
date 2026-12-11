@@ -42,6 +42,7 @@ export const api = {
   login: (body) => request('/auth/login', { method: 'POST', body }),
   me: () => request('/auth/me'),
   dashboard: () => request('/dashboard'),
+  reminders: (days = 7) => request('/reminders?days=' + days),
   customers: {
     list: (params = {}) => {
       const qs = new URLSearchParams(params).toString();

@@ -10,7 +10,7 @@ export default function CustomerDetail() {
   const [customer, setCustomer] = useState(null);
   const [transactions, setTransactions] = useState([]);
   const [error, setError] = useState('');
-  const [txForm, setTxForm] = useState({ type: 'credit', amount: '', note: '', date: today() });
+  const [txForm, setTxForm] = useState({ type: 'credit', amount: '', note: '', date: today(), dueDate: '' });
   const [txError, setTxError] = useState('');
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -41,8 +41,9 @@ export default function CustomerDetail() {
         amount: Number(txForm.amount),
         note: txForm.note,
         date: txForm.date,
+        dueDate: txForm.type === 'credit' && txForm.dueDate ? txForm.dueDate : undefined,
       });
-      setTxForm({ ...txForm, amount: '', note: '' });
+      setTxForm({ ...txForm, amount: '', note: '', dueDate: '' });
       await load();
     } catch (err) {
       setTxError(err.message);
@@ -111,7 +112,7 @@ export default function CustomerDetail() {
               {customer.phone && <p className="muted">{customer.phone}</p>}
             </div>
             <div className="header-actions">
-              <Balance value={customer.balance} large />
+              <Balance value={customer.balance} kind={customer.kind} large />
               <div>
                 <button
                   className="btn btn-ghost"
@@ -135,11 +136,12 @@ export default function CustomerDetail() {
         <h2>Add entry</h2>
         <div className="tx-grid">
           <select value={txForm.type} onChange={(e) => setTxForm({ ...txForm, type: e.target.value })}>
-            <option value="credit">Gave udhaar (credit)</option>
-            <option value="payment">Received payment</option>
+            <option value="credit">{customer.kind === "supplier" ? "Bought on credit" : "Gave udhaar (credit)"}</option>
+            <option value="payment">{customer.kind === "supplier" ? "Paid supplier" : "Received payment"}</option>
           </select>
           <input type="number" min="0.01" step="0.01" placeholder="Amount (INR)" value={txForm.amount} onChange={(e) => setTxForm({ ...txForm, amount: e.target.value })} required />
           <input type="date" value={txForm.date} max={today()} onChange={(e) => setTxForm({ ...txForm, date: e.target.value })} required />
+          {txForm.type === "credit" && (<label>Due date (optional)<input type="date" value={txForm.dueDate} min={txForm.date} onChange={(e) => setTxForm({ ...txForm, dueDate: e.target.value })} /></label>)}
           <input placeholder="Note (optional)" maxLength={200} value={txForm.note} onChange={(e) => setTxForm({ ...txForm, note: e.target.value })} />
         </div>
         {txError && <p className="error">{txError}</p>}
@@ -158,7 +160,7 @@ export default function CustomerDetail() {
                   <strong className={t.type === 'credit' ? 'due-text' : 'clear-text'}>
                     {t.type === 'credit' ? '+ Udhaar' : '- Payment'} {money(t.amount)}
                   </strong>
-                  <div className="muted small">{formatDate(t.date)}{t.note ? ` · ${t.note}` : ''}</div>
+                  <div className="muted small">{formatDate(t.date)}{t.dueDate ? " \u00b7 due " + formatDate(t.dueDate) : ""}{t.note ? ` · ${t.note}` : ''}</div>
                 </div>
                 <button className="btn btn-ghost" onClick={() => onDeleteTransaction(t._id)}>Delete</button>
               </li>
