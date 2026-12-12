@@ -44,10 +44,12 @@ function PartyList({ title, items, amountClass, emptyText }) {
 
 export default function Dashboard() {
   const [data, setData] = useState(null);
+  const [forecast, setForecast] = useState(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
     api.dashboard().then(setData).catch((err) => setError(err.message));
+    api.insights.forecast(30).then(setForecast).catch(() => {});
   }, []);
 
   if (error) return <p className="error">{error}</p>;
@@ -87,6 +89,34 @@ export default function Dashboard() {
         />
         <Stat label="Received this month" value={money(data.thisMonth.paymentsReceived)} icon="collect" tone="tone-green" hint={`${money(data.thisMonth.creditGiven)} given as credit`} />
       </div>
+
+      {forecast && (
+        <section className="card">
+          <div className="inline-head">
+            <h2>Next 30 days</h2>
+            <Link to="/insights">Full insights &rarr;</Link>
+          </div>
+          <div className="forecast-strip">
+            <div>
+              <span className="muted small">Likely on time</span>
+              <strong className="amount-green">{money(forecast.totals.expectedIn)}</strong>
+            </div>
+            <div>
+              <span className="muted small">Likely late</span>
+              <strong className="amount-red">{money(forecast.totals.atRisk)}</strong>
+            </div>
+            <div>
+              <span className="muted small">To pay suppliers</span>
+              <strong className="amount-blue">{money(forecast.totals.payables)}</strong>
+            </div>
+          </div>
+          <p className="muted small">
+            {forecast.source === 'model'
+              ? 'Predicted by the late-payment risk model.'
+              : 'Rule-based estimate until there is enough payment history to train the model.'}
+          </p>
+        </section>
+      )}
 
       <div className="two-col">
         <PartyList title="Collect from" items={data.topDebtors} amountClass="amount-red" emptyText="Nobody owes you anything right now." />

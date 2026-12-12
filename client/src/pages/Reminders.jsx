@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { api } from '../services/api.js';
 import Avatar from '../components/Avatar.jsx';
 import Icon from '../components/Icon.jsx';
+import RiskChip from '../components/RiskChip.jsx';
 import { DEFAULT_REMINDER_TIME, formatDate, formatTime, money } from '../utils/format.js';
+import { reminderMessage, whatsappLink } from '../utils/whatsapp.js';
 
 const GROUPS = [
   { key: 'overdue', title: 'Overdue', dot: 'tone-red' },
@@ -13,7 +15,9 @@ const GROUPS = [
 
 export default function Reminders() {
   const [days, setDays] = useState(7);
+  const [sortBy, setSortBy] = useState('due');
   const [reminders, setReminders] = useState(null);
+  const [risk, setRisk] = useState(new Map());
   const [error, setError] = useState('');
   const [permission, setPermission] = useState(
     typeof Notification === 'undefined' ? 'unsupported' : Notification.permission
@@ -27,6 +31,13 @@ export default function Reminders() {
       .catch((err) => setError(err.message));
   }, [days]);
 
+  useEffect(() => {
+    api.insights
+      .risk()
+      .then((d) => setRisk(new Map(d.customers.map((c) => [String(c.customerId), c]))))
+      .catch(() => {});
+  }, []);
+
   const enable = async () => setPermission(await Notification.requestPermission());
   const sendTest = () => new Notification('Udhaar Tracker', { body: 'Alerts are working. You will be reminded at the time you set.' });
 
@@ -36,6 +47,13 @@ export default function Reminders() {
   const sum = (action) =>
     reminders.filter((r) => r.action === action).reduce((total, r) => total + r.amount, 0);
 
+  // Follow-up priority = amount x predicted chance of paying late. Payables to suppliers go last.
+  const priority = (r) => (r.action === 'collect' ? r.amount * (risk.get(String(r.customerId))?.probability ?? 0.5) : 0);
+  const sortItems = (items) =>
+    sortBy === 'priority'
+      ? [...items].sort((a, b) => priority(b) - priority(a) || new Date(a.dueDate) - new Date(b.dueDate))
+      : items;
+
   return (
     <>
       <div className="page-header">
@@ -43,11 +61,19 @@ export default function Reminders() {
           <h1>Reminders</h1>
           <p className="muted">Payments to collect and to make, by due date.</p>
         </div>
-        <select className="select-inline" value={days} onChange={(e) => setDays(Number(e.target.value))}>
-          <option value={7}>Next 7 days</option>
-          <option value={15}>Next 15 days</option>
-          <option value={30}>Next 30 days</option>
-        </select>
+        <div className="btn-row">
+          <div className="segmented">
+            <button type="button" className={sortBy === 'due' ? 'active' : ''} onClick={() => setSortBy('due')}>Due date</button>
+            <button type="button" className={sortBy === 'priority' ? 'active' : ''} onClick={() => setSortBy('priority')} title="Amount x predicted chance of paying late">
+              Priority
+            </button>
+          </div>
+          <select className="select-inline" value={days} onChange={(e) => setDays(Number(e.target.value))}>
+            <option value={7}>Next 7 days</option>
+            <option value={15}>Next 15 days</option>
+            <option value={30}>Next 30 days</option>
+          </select>
+        </div>
       </div>
 
       <div className="stats two">
@@ -94,7 +120,7 @@ export default function Reminders() {
         </div>
       ) : (
         GROUPS.map(({ key, title, dot }) => {
-          const items = reminders.filter((r) => r.status === key);
+          const items = sortItems(reminders.filter((r) => r.status === key));
           if (items.length === 0) return null;
           return (
             <section className="card flush" key={key}>
@@ -103,26 +129,36 @@ export default function Reminders() {
                 <h2>{title}</h2>
                 <span className="muted small">{items.length}</span>
               </div>
-              {items.map((r) => (
-                <div className="row" key={r.transactionId}>
-                  <Avatar name={r.name} />
-                  <div className="row-main">
-                    <div className="row-title">
-                      {r.action === 'collect' ? 'Collect' : 'Pay'} {money(r.amount)} {r.action === 'collect' ? 'from' : 'to'}{' '}
-                      <Link to={`/customers/${r.customerId}`}>{r.name}</Link>
+              {items.map((r) => {
+                const r2 = r.action === 'collect' ? risk.get(String(r.customerId)) : null;
+                const wa = r.action === 'collect' ? whatsappLink(r.phone, reminderMessage(r)) : null;
+                return (
+                  <div className="row" key={r.transactionId}>
+                    <Avatar name={r.name} />
+                    <div className="row-main">
+                      <div className="row-title">
+                        {r.action === 'collect' ? 'Collect' : 'Pay'} {money(r.amount)} {r.action === 'collect' ? 'from' : 'to'}{' '}
+                        <Link to={`/customers/${r.customerId}`}>{r.name}</Link>
+                      </div>
+                      <div className="muted small">
+                        Due {formatDate(r.dueDate)} at {formatTime(r.dueTime || DEFAULT_REMINDER_TIME)}
+                        {r.note ? ` \u00b7 ${r.note}` : ''}
+                      </div>
                     </div>
-                    <div className="muted small">
-                      Due {formatDate(r.dueDate)} at {formatTime(r.dueTime || DEFAULT_REMINDER_TIME)}
-                      {r.note ? ` \u00b7 ${r.note}` : ''}
+                    <div className="row-actions">
+                      {r2 && <RiskChip band={r2.band} probability={r2.probability} />}
+                      {wa && (
+                        <a className="btn btn-whatsapp btn-sm" href={wa} target="_blank" rel="noreferrer">WhatsApp</a>
+                      )}
+                      {r.phone && (
+                        <a className="btn btn-secondary btn-sm" href={`tel:${r.phone}`}>
+                          <Icon name="phone" size={14} /> Call
+                        </a>
+                      )}
                     </div>
                   </div>
-                  {r.phone && (
-                    <a className="btn btn-secondary btn-sm" href={`tel:${r.phone}`}>
-                      <Icon name="phone" size={14} /> Call
-                    </a>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </section>
           );
         })

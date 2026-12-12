@@ -1,0 +1,66 @@
+.btn-whatsapp { background: #16a34a; }
+.btn-whatsapp:hover { background: #15803d; text-decoration: none; }
+.action-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.row-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.risk-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.risk-card { display: flex; flex-direction: column; gap: 6px; }
+.risk-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.inline-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.section { margin-top: 24px; }
+.sub-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 10px; }
+
+.forecast-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 8px 0 10px; }
+.forecast-strip > div { display: flex; flex-direction: column; }
+.forecast-strip strong { font-size: 1.25rem; }
+
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; }
+.metric { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; background: #fafbff; }
+.metric strong { font-size: 1.3rem; letter-spacing: -0.01em; }
+
+.chart { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-top: 16px; }
+.chart-col { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.chart-bars { height: 150px; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 4px; border-bottom: 1px solid var(--border); }
+.bar { width: 28%; max-width: 22px; border-radius: 4px 4px 0 0; }
+.bar-green { background: #22c55e; }
+.bar-red { background: #ef4444; }
+.bar-blue { background: #3b82f6; }
+.chart-label { font-size: 0.82rem; font-weight: 600; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; font-size: 0.82rem; color: var(--muted); }
+.legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.lg-green::before { background: #22c55e; }
+.lg-red::before { background: #ef4444; }
+.lg-blue::before { background: #3b82f6; }
+
+.report-cols { margin-top: 18px; }
+.matrix { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px; align-items: stretch; max-width: 420px; }
+.matrix .head { font-size: 0.75rem; color: var(--muted); text-align: center; align-self: end; }
+.matrix .side { font-size: 0.75rem; color: var(--muted); align-self: center; padding-right: 6px; }
+.matrix .cell { border-radius: 10px; padding: 14px 10px; text-align: center; font-weight: 700; font-size: 1.2rem; }
+.cell-good { background: var(--green-50); color: var(--green); }
+.cell-bad { background: var(--red-50); color: var(--red); }
+
+.fi-row { display: grid; grid-template-columns: 180px 1fr 70px; gap: 12px; align-items: center; padding: 6px 0; font-size: 0.88rem; }
+.fi-track { position: relative; height: 10px; background: #f1f5f9; border-radius: 999px; }
+.fi-track::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #cbd5e1; }
+.fi-bar { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
+.fi-bar.up { left: 50%; background: #ef4444; }
+.fi-bar.down { right: 50%; background: #22c55e; }
+
+.progress { height: 10px; background: #eef0f5; border-radius: 999px; overflow: hidden; margin: 10px 0; }
+.progress span { display: block; height: 100%; background: var(--primary); }
+.notes { margin: 16px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.86rem; display: flex; flex-direction: column; gap: 4px; }
+
+.print-only { display: none; }
+@media print {
+  body { background: #fff; }
+  .navbar, .no-print, .back-link { display: none !important; }
+  .print-only { display: block; margin-bottom: 12px; }
+  .container { padding: 0; max-width: none; }
+  .card { box-shadow: none; break-inside: avoid; }
+}
+
+@media (max-width: 720px) {
+  .fi-row { grid-template-columns: 1fr; gap: 4px; }
+  .forecast-strip { grid-template-columns: 1fr; }
+  .risk-meta, .row-actions { align-items: flex-start; justify-content: flex-start; }
+}

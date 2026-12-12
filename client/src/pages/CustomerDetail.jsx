@@ -4,7 +4,10 @@ import { api } from '../services/api.js';
 import Avatar from '../components/Avatar.jsx';
 import Balance from '../components/Balance.jsx';
 import Icon from '../components/Icon.jsx';
+import RiskChip from '../components/RiskChip.jsx';
 import { DEFAULT_REMINDER_TIME, formatDate, formatTime, money, today } from '../utils/format.js';
+import { balanceMessage, whatsappLink } from '../utils/whatsapp.js';
+import { buildStatementCsv, downloadFile, statementFileName } from '../utils/statement.js';
 
 const blankEntry = () => ({ type: 'credit', amount: '', note: '', date: today(), dueDate: '', dueTime: '' });
 
@@ -13,6 +16,7 @@ export default function CustomerDetail() {
   const navigate = useNavigate();
   const [customer, setCustomer] = useState(null);
   const [transactions, setTransactions] = useState([]);
+  const [risk, setRisk] = useState(null);
   const [error, setError] = useState('');
   const [tx, setTx] = useState(blankEntry());
   const [txError, setTxError] = useState('');
@@ -26,6 +30,12 @@ export default function CustomerDetail() {
       const data = await api.customers.get(id);
       setCustomer(data.customer);
       setTransactions(data.transactions);
+      if (data.customer.kind !== 'supplier') {
+        api.insights
+          .risk()
+          .then((r) => setRisk(r.customers.find((c) => String(c.customerId) === String(id)) || null))
+          .catch(() => {});
+      }
     } catch (err) {
       setError(err.message);
     }
@@ -101,10 +111,24 @@ export default function CustomerDetail() {
     ? { credit: 'Bought on credit', payment: 'Paid supplier', given: 'Total bought', received: 'Total paid' }
     : { credit: 'Gave udhaar', payment: 'Received payment', given: 'Total given', received: 'Total received' };
   const sumOf = (type) => transactions.filter((t) => t.type === type).reduce((total, t) => total + t.amount, 0);
+  const waLink =
+    !supplier && customer.balance > 0
+      ? whatsappLink(customer.phone, balanceMessage({ name: customer.name, balance: customer.balance }))
+      : null;
+
+  const onExport = () =>
+    downloadFile(statementFileName(customer.name), buildStatementCsv(transactions), 'text/csv;charset=utf-8');
 
   return (
     <>
       <Link to="/customers" className="back-link">&larr; All customers</Link>
+
+      <div className="print-only statement-head">
+        <h1>Statement: {customer.name}</h1>
+        <p>
+          {customer.phone ? `${customer.phone} \u00b7 ` : ''}Generated {formatDate(new Date())} {'\u00b7'} Balance {money(customer.balance)}
+        </p>
+      </div>
 
       <section className="card profile">
         {editing ? (
@@ -140,7 +164,7 @@ export default function CustomerDetail() {
             </div>
             <div className="profile-side">
               <Balance value={customer.balance} kind={customer.kind} large />
-              <div className="btn-row">
+              <div className="btn-row no-print">
                 <button
                   className="btn btn-secondary btn-sm"
                   onClick={() => {
@@ -157,6 +181,20 @@ export default function CustomerDetail() {
         )}
       </section>
 
+      {risk && !supplier && (
+        <section className="card risk-card">
+          <div className="risk-head">
+            <RiskChip band={risk.band} probability={risk.probability} />
+            <span className="muted small">
+              Chance of a late payment on a new credit
+              {risk.source === 'model' ? ', predicted by the risk model' : ' (rule-based estimate)'}
+              {risk.confidence === 'low' ? ', limited history' : ''}
+            </span>
+          </div>
+          <p className="small">{risk.reasons.join(' \u00b7 ')}</p>
+        </section>
+      )}
+
       <div className="mini-stats">
         <div className="card mini">
           <span className="muted small">{labels.given}</span>
@@ -172,9 +210,17 @@ export default function CustomerDetail() {
         </div>
       </div>
 
+      <div className="action-bar no-print">
+        {waLink && (
+          <a className="btn btn-whatsapp btn-sm" href={waLink} target="_blank" rel="noreferrer">Remind on WhatsApp</a>
+        )}
+        <button className="btn btn-secondary btn-sm" onClick={onExport} disabled={!transactions.length}>Export CSV</button>
+        <button className="btn btn-secondary btn-sm" onClick={() => window.print()}>Print statement</button>
+      </div>
+
       {error && <p className="error">{error}</p>}
 
-      <form className="card" onSubmit={onAddTransaction}>
+      <form className="card no-print" onSubmit={onAddTransaction}>
         <h2 className="card-title">Add entry</h2>
 
         <div className="segmented full">
@@ -250,7 +296,7 @@ export default function CustomerDetail() {
                 <strong className={isCredit ? 'amount-red' : 'amount-green'}>
                   {isCredit ? '+' : '-'} {money(t.amount)}
                 </strong>
-                <button className="btn btn-secondary btn-sm" onClick={() => onDeleteTransaction(t._id)}>Delete</button>
+                <button className="btn btn-secondary btn-sm no-print" onClick={() => onDeleteTransaction(t._id)}>Delete</button>
               </div>
             );
           })

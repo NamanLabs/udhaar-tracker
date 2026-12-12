@@ -28,6 +28,7 @@ export default function Navbar() {
             <NavLink to="/reminders" className="nav-link">
               Reminders{urgent > 0 && <span className="badge">{urgent}</span>}
             </NavLink>
+            <NavLink to="/insights" className="nav-link">Insights</NavLink>
             <div className="user-chip">
               <Avatar name={user.name} size={28} />
               <span className="nav-user">{user.name}</span>

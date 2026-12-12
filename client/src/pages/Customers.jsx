@@ -4,6 +4,7 @@ import { api } from '../services/api.js';
 import Avatar from '../components/Avatar.jsx';
 import Balance from '../components/Balance.jsx';
 import Icon from '../components/Icon.jsx';
+import RiskChip from '../components/RiskChip.jsx';
 
 const FILTERS = [
   ['', 'All'],
@@ -14,6 +15,7 @@ const EMPTY_FORM = { name: '', phone: '', kind: 'customer' };
 
 export default function Customers() {
   const [customers, setCustomers] = useState([]);
+  const [risk, setRisk] = useState(new Map());
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(true);
@@ -42,6 +44,13 @@ export default function Customers() {
     const timer = setTimeout(load, 250);
     return () => clearTimeout(timer);
   }, [load]);
+
+  useEffect(() => {
+    api.insights
+      .risk()
+      .then((d) => setRisk(new Map(d.customers.map((c) => [String(c.customerId), c]))))
+      .catch(() => {});
+  }, []);
 
   const onAdd = async (e) => {
     e.preventDefault();
@@ -113,19 +122,25 @@ export default function Customers() {
         </div>
       ) : (
         <section className="card flush">
-          {customers.map((c) => (
-            <Link key={c._id} to={`/customers/${c._id}`} className="row">
-              <Avatar name={c.name} />
-              <div className="row-main">
-                <div className="row-title">{c.name}</div>
-                <div className="muted small">
-                  {c.kind === 'supplier' ? 'Supplier' : 'Customer'}
-                  {c.phone ? ` \u00b7 ${c.phone}` : ''}
+          {customers.map((c) => {
+            const r = c.kind !== 'supplier' && c.balance > 0 ? risk.get(String(c._id)) : null;
+            return (
+              <Link key={c._id} to={`/customers/${c._id}`} className="row">
+                <Avatar name={c.name} />
+                <div className="row-main">
+                  <div className="row-title">{c.name}</div>
+                  <div className="muted small">
+                    {c.kind === 'supplier' ? 'Supplier' : 'Customer'}
+                    {c.phone ? ` \u00b7 ${c.phone}` : ''}
+                  </div>
                 </div>
-              </div>
-              <Balance value={c.balance} kind={c.kind} />
-            </Link>
-          ))}
+                <div className="risk-meta">
+                  {r && <RiskChip band={r.band} probability={r.probability} />}
+                  <Balance value={c.balance} kind={c.kind} />
+                </div>
+              </Link>
+            );
+          })}
         </section>
       )}
     </>

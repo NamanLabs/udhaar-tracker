@@ -43,6 +43,11 @@ export const api = {
   me: () => request('/auth/me'),
   dashboard: () => request('/dashboard'),
   reminders: (days = 7) => request('/reminders?days=' + days),
+  insights: {
+    risk: () => request('/insights/risk'),
+    model: () => request('/insights/model'),
+    forecast: (days = 30) => request('/insights/forecast?days=' + days),
+  },
   customers: {
     list: (params = {}) => {
       const qs = new URLSearchParams(params).toString();
