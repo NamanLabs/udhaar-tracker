@@ -51,6 +51,7 @@ Udhaar Tracker keeps a ledger per customer and supplier, calculates balances aut
 React (Vite)  ->  REST API (Express)  ->  Controllers  ->  Mongoose models  ->  MongoDB
   AuthContext        routes + middleware      utils / ml          User, Customer, Transaction
 ```
+```text
 udhaar-tracker/
   server/
     src/
@@ -70,6 +71,7 @@ udhaar-tracker/
       hooks/ useTheme, useReminderAlerts
       services/ api.js (all API calls and token handling)
       utils/ format, whatsapp, statement
+```
 
 ### Design decisions
 
@@ -140,10 +142,12 @@ npm install
 ```
 
 `server/.env`:
+```
 PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27017/udhaar-tracker
 JWT_SECRET=change_me
 CLIENT_URL=http://localhost:5173
+```
 
 ## 6. Run
 
