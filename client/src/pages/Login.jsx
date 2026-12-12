@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import AuthShell from '../components/AuthShell.jsx';
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -28,20 +29,23 @@ export default function Login() {
   };
 
   return (
-    <div className="card auth-card">
-      <h1>Log in</h1>
-      <p className="muted">Track who owes you, and what they have paid back.</p>
-      <form onSubmit={onSubmit}>
-        <label>Email
+    <AuthShell
+      title="Welcome back"
+      subtitle="Log in to see who owes you and what is due."
+      footer={<>New here? <Link to="/register">Create an account</Link></>}
+    >
+      <form onSubmit={onSubmit} className="stack">
+        <label className="field">
+          <span>Email</span>
           <input name="email" type="email" value={form.email} onChange={onChange} required autoFocus />
         </label>
-        <label>Password
+        <label className="field">
+          <span>Password</span>
           <input name="password" type="password" value={form.password} onChange={onChange} required />
         </label>
         {error && <p className="error">{error}</p>}
-        <button className="btn" disabled={busy}>{busy ? 'Logging in...' : 'Log in'}</button>
+        <button className="btn btn-block" disabled={busy}>{busy ? 'Logging in...' : 'Log in'}</button>
       </form>
-      <p className="muted">No account? <Link to="/register">Register</Link></p>
-    </div>
+    </AuthShell>
   );
 }

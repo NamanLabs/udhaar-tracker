@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api.js';
+import Avatar from '../components/Avatar.jsx';
+import Icon from '../components/Icon.jsx';
 import { money } from '../utils/format.js';
 
-function Stat({ label, value, tone, to }) {
+function Stat({ label, value, icon, tone, to, hint }) {
   const body = (
     <>
-      <span className="muted">{label}</span>
-      <strong className={tone}>{value}</strong>
+      <span className={`stat-icon ${tone}`}><Icon name={icon} size={20} /></span>
+      <div>
+        <div className="muted small">{label}</div>
+        <div className="stat-value">{value}</div>
+        {hint && <div className="muted small">{hint}</div>}
+      </div>
     </>
   );
   return to ? (
@@ -17,23 +23,22 @@ function Stat({ label, value, tone, to }) {
   );
 }
 
-function PartyList({ title, items, tone, emptyText }) {
+function PartyList({ title, items, amountClass, emptyText }) {
   return (
-    <div className="card">
-      <h2>{title}</h2>
+    <section className="card flush">
+      <div className="card-head"><h2>{title}</h2></div>
       {items.length === 0 ? (
-        <p className="muted">{emptyText}</p>
+        <p className="muted pad">{emptyText}</p>
       ) : (
-        <ul className="list">
-          {items.map((p) => (
-            <li key={p._id}>
-              <Link to={`/customers/${p._id}`}>{p.name}</Link>
-              <strong className={tone}>{money(p.balance)}</strong>
-            </li>
-          ))}
-        </ul>
+        items.map((p) => (
+          <Link key={p._id} to={`/customers/${p._id}`} className="row">
+            <Avatar name={p.name} />
+            <div className="row-main"><div className="row-title">{p.name}</div></div>
+            <strong className={amountClass}>{money(p.balance)}</strong>
+          </Link>
+        ))
       )}
-    </div>
+    </section>
   );
 }
 
@@ -62,17 +67,31 @@ export default function Dashboard() {
 
   return (
     <>
-      <h1>Dashboard</h1>
-      <div className="stats">
-        <Stat label="To collect" value={money(data.totalOutstanding)} tone="due-text" />
-        <Stat label="To pay" value={money(data.totalPayable)} tone="payable-text" />
-        <Stat label="Overdue / due today" value={urgent} tone={urgent ? 'due-text' : 'clear-text'} to="/reminders" />
-        <Stat label="Credit given this month" value={money(data.thisMonth.creditGiven)} />
-        <Stat label="Payments received this month" value={money(data.thisMonth.paymentsReceived)} tone="clear-text" />
+      <div className="page-header">
+        <div>
+          <h1>Dashboard</h1>
+          <p className="muted">A quick look at your money in and out.</p>
+        </div>
       </div>
 
-      <PartyList title="Collect from" items={data.topDebtors} tone="due-text" emptyText="Nobody owes you anything right now." />
-      <PartyList title="Pay to" items={data.topPayables} tone="payable-text" emptyText="You do not owe any supplier right now." />
+      <div className="stats">
+        <Stat label="To collect" value={money(data.totalOutstanding)} icon="collect" tone="tone-red" hint={`${data.customersWithDue} customers`} />
+        <Stat label="To pay" value={money(data.totalPayable)} icon="pay" tone="tone-blue" hint={`${data.suppliersWithDue} suppliers`} />
+        <Stat
+          label="Needs attention"
+          value={urgent}
+          icon="bell"
+          tone={urgent ? 'tone-amber' : 'tone-green'}
+          to="/reminders"
+          hint={`${data.reminders.overdue} overdue, ${data.reminders.today} due today`}
+        />
+        <Stat label="Received this month" value={money(data.thisMonth.paymentsReceived)} icon="collect" tone="tone-green" hint={`${money(data.thisMonth.creditGiven)} given as credit`} />
+      </div>
+
+      <div className="two-col">
+        <PartyList title="Collect from" items={data.topDebtors} amountClass="amount-red" emptyText="Nobody owes you anything right now." />
+        <PartyList title="Pay to" items={data.topPayables} amountClass="amount-blue" emptyText="You do not owe any supplier right now." />
+      </div>
     </>
   );
 }

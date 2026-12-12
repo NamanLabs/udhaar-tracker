@@ -41,6 +41,7 @@ router.post(
     body('note').optional().trim().isLength({ max: 200 }).withMessage('Note is too long (max 200)'),
     body('date').optional().isISO8601().withMessage('Invalid date'),
     body('dueDate').optional({ values: 'falsy' }).isISO8601().withMessage('Invalid due date'),
+    body('dueTime').optional({ values: 'falsy' }).matches(/^([01]\d|2[0-3]):[0-5]\d$/).withMessage('Time must be in HH:MM format'),
   ],
   validate,
   transaction.add

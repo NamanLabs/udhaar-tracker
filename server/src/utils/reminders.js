@@ -60,7 +60,9 @@ const getReminders = async (ownerId, days = 7) => {
         kind: party.kind,
         action: party.kind === 'supplier' ? 'pay' : 'collect',
         amount: remaining,
+        transactionId: t._id,
         dueDate: t.dueDate,
+        dueTime: t.dueTime || null,
         note: t.note,
         status: statusOf(due, today),
       });

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import AuthShell from '../components/AuthShell.jsx';
 
 export default function Register() {
   const { user, register } = useAuth();
@@ -28,22 +29,27 @@ export default function Register() {
   };
 
   return (
-    <div className="card auth-card">
-      <h1>Create account</h1>
-      <form onSubmit={onSubmit}>
-        <label>Name
+    <AuthShell
+      title="Create your account"
+      subtitle="It takes a minute. Your ledger stays private to you."
+      footer={<>Already registered? <Link to="/login">Log in</Link></>}
+    >
+      <form onSubmit={onSubmit} className="stack">
+        <label className="field">
+          <span>Name</span>
           <input name="name" value={form.name} onChange={onChange} required autoFocus />
         </label>
-        <label>Email
+        <label className="field">
+          <span>Email</span>
           <input name="email" type="email" value={form.email} onChange={onChange} required />
         </label>
-        <label>Password (min 6 characters)
+        <label className="field">
+          <span>Password (min 6 characters)</span>
           <input name="password" type="password" value={form.password} onChange={onChange} required minLength={6} />
         </label>
         {error && <p className="error">{error}</p>}
-        <button className="btn" disabled={busy}>{busy ? 'Creating...' : 'Register'}</button>
+        <button className="btn btn-block" disabled={busy}>{busy ? 'Creating...' : 'Create account'}</button>
       </form>
-      <p className="muted">Already registered? <Link to="/login">Log in</Link></p>
-    </div>
+    </AuthShell>
   );
 }

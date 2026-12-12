@@ -96,6 +96,24 @@ describe('Reminders', () => {
     expect(badKind.status).toBe(400);
   });
 
+  it('stores the reminder time and returns it in reminders', async () => {
+    const id = await addParty({ name: 'Time Test' });
+    const res = await addEntry(id, { type: 'credit', amount: 10, dueDate: ymd(0), dueTime: '18:30' });
+    expect(res.status).toBe(201);
+    expect(res.body.transaction.dueTime).toBe('18:30');
+
+    const reminder = (await getReminders(0)).body.reminders.find((r) => r.name === 'Time Test');
+    expect(reminder.dueTime).toBe('18:30');
+    expect(reminder.transactionId).toBe(res.body.transaction._id);
+
+    await request(app).delete(`/api/transactions/${res.body.transaction._id}`).set(headers);
+  });
+
+  it('rejects an invalid reminder time', async () => {
+    const res = await addEntry(rameshId, { type: 'credit', amount: 10, dueDate: ymd(1), dueTime: '25:99' });
+    expect(res.status).toBe(400);
+  });
+
   it('requires authentication', async () => {
     expect((await request(app).get('/api/reminders')).status).toBe(401);
   });

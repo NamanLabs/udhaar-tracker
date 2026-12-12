@@ -1,7 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api.js';
+import Avatar from '../components/Avatar.jsx';
 import Balance from '../components/Balance.jsx';
+import Icon from '../components/Icon.jsx';
+
+const FILTERS = [
+  ['', 'All'],
+  ['due', 'Has dues'],
+  ['clear', 'Cleared'],
+];
+const EMPTY_FORM = { name: '', phone: '', kind: 'customer' };
 
 export default function Customers() {
   const [customers, setCustomers] = useState([]);
@@ -9,7 +18,7 @@ export default function Customers() {
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [form, setForm] = useState({ name: '', phone: '', kind: 'customer' });
+  const [form, setForm] = useState(EMPTY_FORM);
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -40,7 +49,7 @@ export default function Customers() {
     setSaving(true);
     try {
       await api.customers.create(form);
-      setForm({ name: '', phone: '', kind: 'customer' });
+      setForm(EMPTY_FORM);
       await load();
     } catch (err) {
       setFormError(err.message);
@@ -51,44 +60,73 @@ export default function Customers() {
 
   return (
     <>
-      <h1>Customers</h1>
+      <div className="page-header">
+        <div>
+          <h1>Customers</h1>
+          <p className="muted">People who owe you, and suppliers you owe.</p>
+        </div>
+      </div>
 
-      <form className="card inline-form" onSubmit={onAdd}>
-        <input placeholder="Customer name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
-        <input placeholder="Phone (optional)" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-        <select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}><option value="customer">Customer (owes me)</option><option value="supplier">Supplier (I owe)</option></select>
-        <button className="btn" disabled={saving}>{saving ? 'Adding...' : 'Add customer'}</button>
-        {formError && <p className="error full">{formError}</p>}
+      <form className="card" onSubmit={onAdd}>
+        <h2 className="card-title">Add new</h2>
+        <div className="form-grid add-party">
+          <label className="field">
+            <span>Name</span>
+            <input placeholder="e.g. Ramesh Kumar" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+          </label>
+          <label className="field">
+            <span>Phone (optional)</span>
+            <input placeholder="10-digit number" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+          </label>
+          <label className="field">
+            <span>Type</span>
+            <select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
+              <option value="customer">Customer (owes me)</option>
+              <option value="supplier">Supplier (I owe)</option>
+            </select>
+          </label>
+          <button className="btn" disabled={saving}>{saving ? 'Adding...' : 'Add'}</button>
+        </div>
+        {formError && <p className="error">{formError}</p>}
       </form>
 
       <div className="toolbar">
-        <input placeholder="Search by name or phone" value={search} onChange={(e) => setSearch(e.target.value)} />
-        <select value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">All</option>
-          <option value="due">Has dues</option>
-          <option value="clear">Cleared</option>
-        </select>
+        <div className="search">
+          <Icon name="search" size={16} />
+          <input placeholder="Search by name or phone" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+        <div className="segmented">
+          {FILTERS.map(([value, label]) => (
+            <button key={label} type="button" className={status === value ? 'active' : ''} onClick={() => setStatus(value)}>
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {error && <p className="error">{error}</p>}
       {loading ? (
         <p className="muted">Loading...</p>
       ) : customers.length === 0 ? (
-        <p className="muted">{search || status ? 'No customers match your filters.' : 'No customers yet. Add one above.'}</p>
-      ) : (
-        <div className="card">
-          <ul className="list">
-            {customers.map((c) => (
-              <li key={c._id}>
-                <div>
-                  <Link to={`/customers/${c._id}`}>{c.name}</Link>
-                  <div className="muted small">{c.kind === "supplier" ? "Supplier" : "Customer"}{c.phone ? " \u00b7 " + c.phone : ""}</div>
-                </div>
-                <Balance value={c.balance} kind={c.kind} />
-              </li>
-            ))}
-          </ul>
+        <div className="card empty">
+          <p className="muted">{search || status ? 'No customers match your filters.' : 'No customers yet. Add one above.'}</p>
         </div>
+      ) : (
+        <section className="card flush">
+          {customers.map((c) => (
+            <Link key={c._id} to={`/customers/${c._id}`} className="row">
+              <Avatar name={c.name} />
+              <div className="row-main">
+                <div className="row-title">{c.name}</div>
+                <div className="muted small">
+                  {c.kind === 'supplier' ? 'Supplier' : 'Customer'}
+                  {c.phone ? ` \u00b7 ${c.phone}` : ''}
+                </div>
+              </div>
+              <Balance value={c.balance} kind={c.kind} />
+            </Link>
+          ))}
+        </section>
       )}
     </>
   );
