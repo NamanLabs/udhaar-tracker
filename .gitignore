@@ -1,2 +1,7 @@
 node_modules
 .envdist
+
+.env
+server/.env
+client/dist
+node_modules
