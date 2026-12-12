@@ -1,0 +1,54 @@
+/* Spacing and responsive fixes. Loaded last so it can refine the base styles. */
+
+/* Short labels never break onto two lines */
+.btn, .chip, .badge, .nav-link { white-space: nowrap; }
+.user-chip { flex-shrink: 0; white-space: nowrap; }
+.navbar-inner { gap: 12px; }
+.nav-links { gap: 2px; }
+
+/* Nothing can push the page sideways */
+.container { overflow-x: clip; }
+.card { min-width: 0; }
+
+/* Stat cards: icon on top, so large amounts always get the full width of the card */
+.stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; }
+.stat { flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px; min-width: 0; }
+.stat > div { min-width: 0; max-width: 100%; }
+.stat-icon { width: 40px; height: 40px; border-radius: 11px; }
+.stat-value { font-size: clamp(1.15rem, 0.95rem + 0.7vw, 1.5rem); line-height: 1.2; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.stats.two .stat { flex-direction: row; align-items: center; gap: 14px; }
+
+.forecast-strip strong { font-size: clamp(1.05rem, 0.9rem + 0.6vw, 1.25rem); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.metric-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.metric strong { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+/* Rows: long names wrap, amounts stay on one line */
+.row-main { min-width: 0; }
+.row-title { overflow-wrap: anywhere; }
+.row > strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Tablet and small laptops: the user's name is hidden so the navbar fits on one line */
+@media (max-width: 1000px) {
+  .nav-user { display: none; }
+}
+
+/* Phones: brand on the first row, links and actions wrap neatly on the second */
+@media (max-width: 720px) {
+  .container { padding: 18px 14px 56px; }
+  .navbar-inner { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 14px; }
+  .navbar-inner:not(:has(.nav-link)) { flex-direction: row; align-items: center; justify-content: space-between; }
+  .nav-links { flex-wrap: wrap; gap: 4px; }
+  .nav-link { flex: 1 1 auto; text-align: center; padding: 7px 8px; font-size: 0.9rem; }
+  .user-chip { margin-left: auto; padding-left: 8px; }
+
+  h1 { font-size: 1.35rem; }
+  .page-header { gap: 10px; margin-bottom: 16px; }
+  .card { padding: 16px; }
+  .stat { padding: 16px; }
+  .stats { gap: 10px; }
+  .row { padding: 12px 14px; gap: 10px; }
+
+  .chart { gap: 4px; }
+  .chart-label { font-size: 0.72rem; }
+  .chart-col .small { font-size: 0.68rem; }
+}
