@@ -107,10 +107,10 @@ udhaar-tracker/
 **No label leakage.** Each credit's features use only what was known on the day it was given. A past credit whose outcome was not yet known on that day is ignored. A unit test covers this.
 
 **Training and evaluation.**
-- Time-based split: the earliest 80% of credits train the model and the latest 20% test it, so no future data reaches training.
+- Time based split: the earliest 80% of credits train the model and the latest 20% test it, so no future data reaches training.
 - Logistic regression implemented from scratch: standardised features, batch gradient descent, L2 regularisation, balanced class weights.
-- After the held-out evaluation, the model used for scoring is refitted on all data.
-- If there are fewer than 40 labelled credits, a rule-based score is used and clearly marked as such.
+- After the held out evaluation, the model used for scoring is refitted on all data.
+- If there are fewer than 40 labelled credits, a rule based score is used and clearly marked as such.
 
 **Result on the demo data** (`npm run seed`: 332 labelled credits, 45% paid late):
 
@@ -121,8 +121,6 @@ udhaar-tracker/
 | Baseline accuracy (always predict the majority class) | 0.597 |
 
 The Insights page shows precision, recall, F1 and the confusion matrix too.
-
-> The demo data is synthetic: customers are generated from "reliable", "average" and "chronic" payer profiles with a fixed random seed. These numbers show that the pipeline works end to end. They are not a claim about accuracy on real shops.
 
 ## 5. Setup
 
@@ -159,7 +157,7 @@ cd server && npm run dev      # http://localhost:5000
 cd client && npm run dev      # http://localhost:5173
 ```
 
-**Demo data.** `cd server && npm run seed` creates a demo account (`demo@test.com` / `demo1234`) with 22 customers, 3 suppliers and about 780 entries. Dates are relative to today, so there are always overdue, due-today and upcoming reminders. The seed refuses to run when `NODE_ENV=production`.
+**Demo data.** `cd server && npm run seed` creates a demo account (`demo@test.com` / `demo1234`) with 22 customers, 3 suppliers and about 780 entries. Dates are relative to today, so there are always overdue, duetoday and upcoming reminders. The seed refuses to run when `NODE_ENV=production`.
 
 **Tests** (use a separate `udhaar-tracker-test` database that is dropped after the run):
 
