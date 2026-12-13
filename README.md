@@ -172,9 +172,9 @@ cd server && npm test
 | | |
 |---|---|
 | ![Login](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) |
-| ![Dashboard, dark mode](docs/screenshots/dashboard-dark.png) | ![Customers with risk chips](docs/screenshots/customers.png) |
-| ![Ledger](docs/screenshots/ledger.png) | ![Reminders](docs/screenshots/reminders.png) |
-| ![Insights](docs/screenshots/insights.png) | ![Model report](docs/screenshots/model-report.png) |
+| ![Dashboard, dark mode](docs/screenshots/dashboard-dark.png) | ![Customers with risk chips](docs/screenshots/Customers.png) |
+| ![Ledger](docs/screenshots/Ledger.png) | ![Ledger](docs/screenshots/Ledger-2.png) | ![Reminders](docs/screenshots/Reminders.png) | ![Reminders](docs/screenshots/Reminders-2.png) |
+| ![Insights](docs/screenshots/Insights.png) | ![Insights](docs/screenshots/Insights-2.png) | ![Model report](docs/screenshots/ModelReport.png) |
 
 
 ## 8. AI development experience
