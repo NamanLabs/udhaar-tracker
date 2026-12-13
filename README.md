@@ -24,7 +24,7 @@ Udhaar Tracker keeps a ledger per customer and supplier, calculates balances aut
 - Oneclick WhatsApp message (prefilled click-to-chat link) and call link
 
 **AI insights**
-- Late-payment risk per customer (low, medium, high) with plain language reasons
+- Late payment risk per customer (low, medium, high) with plain language reasons
 - 30 day cash flow forecast: money likely on time, likely late, and payables to suppliers
 - Model report: AUC, accuracy against a baseline, precision, recall, F1, confusion matrix, feature importance
 
