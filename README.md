@@ -43,7 +43,7 @@ Udhaar Tracker keeps a ledger per customer and supplier, calculates balances aut
 | Frontend | React 18, React Router, Vite, plain CSS |
 | Machine learning | Logistic regression |
 | Testing | Jest, Supertest |
-| AI assistant | Code0 (VS Code extension), see sections 8 and 9 |
+| AI assistant | Code0 (VS Code extension) |
 
 ## 4. Architecture
 
