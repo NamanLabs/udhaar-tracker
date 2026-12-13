@@ -178,34 +178,47 @@ cd server && npm test
 
 Demo video: TODO add a link (optional)
 
-## 8. AI development experience (Code0)
+## 8. AI development experience
 
-TODO: write 2 or 3 honest paragraphs about how you used Code0. Cover where it saved time, where its output was wrong or incomplete and how you caught it, and what you changed because of it.
+**Code0.** I installed the Code0 extension as required, but I could not use it. Every prompt in the Code0 chat returned "Not logged in - Please run /login", and the /login command is not available inside the chat ("/login isn't available in this environment"). A screenshot of the error is in docs/code0/login-error.png. Because of this I have no Code0 sessions to report, and I have not listed any below.
 
-I also used a general-purpose AI assistant (Claude) for planning, scaffolding and debugging help. I read, ran and tested everything I committed, and I can explain the code.
+**What I used instead.** I used a general-purpose AI assistant throughout the project for planning, first drafts of code, reviews and debugging help. It produced first drafts of most of the code from my requirements. My own part was the product decisions, running everything, testing, debugging, and deciding what to keep. Section 9 lists the main tasks and, for each one, what I checked myself.
 
-## 9. Tasks where Code0 was used
+**What I decided.** I rejected my first idea (a generic issue tracker) because it did not solve a real problem, and chose a credit (udhaar) ledger for small shopkeepers. I then decided on reminders with due dates and times, supplier payables, a machine-learning layer for late-payment risk, WhatsApp reminders, statement export, dark mode and a responsive layout.
 
-TODO: keep only the activities you really did (3 to 5) and fill every field.
+**Where the AI output was wrong.** Twice a problem only showed up when I ran the code. A set of patch commands silently did not apply (a helper function name clashed with a built-in PowerShell alias), and my test run exposed it. The latest Mongoose version also failed under Jest with a driver handshake error. Both are described in section 9.
 
-### 1. TODO title
-- **Prompt:** TODO
-- **What Code0 produced:** TODO
-- **What I verified myself:** TODO
-- **Outcome:** TODO
+## 9. Tasks where I used AI assistance
 
-### 2. TODO title
-- **Prompt:** TODO
-- **What Code0 produced:** TODO
-- **What I verified myself:** TODO
-- **Outcome:** TODO
+### 1. Choosing and scoping the project
+- **How AI helped:** suggested project options and their trade-offs.
+- **What I did and checked:** dropped the generic issue tracker, picked the udhaar ledger, and later chose to add reminders, suppliers and the ML layer.
+- **Outcome:** the feature set in section 2.
 
-### 3. TODO title
-- **Prompt:** TODO
-- **What Code0 produced:** TODO
-- **What I verified myself:** TODO
-- **Outcome:** TODO
+### 2. Backend API: authentication, customers, ledger, dashboard
+- **How AI helped:** first drafts of the models, routes, controllers and middleware.
+- **What I did and checked:** ran the server against a local MongoDB, called the endpoints from PowerShell (registered a user, added a credit of 1500 and a payment of 500, confirmed the dashboard showed 1000 outstanding), and ran the Jest and Supertest suite.
+- **Outcome:** 18 passing API tests at that stage, including validation, data isolation between users and deletion rules.
 
+### 3. Reminders and FIFO payment matching
+- **How AI helped:** drafted the reminder logic and the scripts that applied the changes.
+- **What I did and checked:** my first test run after applying the changes showed 8 failing tests (404 on /api/reminders). I traced it to patch commands that had not been applied because of the PowerShell alias clash, re-applied them, and got 26 passing tests.
+- **Outcome:** working reminders with overdue, due-today and upcoming groups, and suppliers separated from customers.
+
+### 4. Late-payment risk model and cash-flow forecast
+- **How AI helped:** drafted the feature engineering, the logistic regression and the evaluation code.
+- **What I did and checked:** ran the 11 ML unit tests (FIFO settlement, leakage, metrics, risk scoring), seeded demo data and read the held-out results: AUC 0.767 and accuracy 0.776 against a 0.597 majority-class baseline. I documented that the demo data is synthetic and listed the modelling assumptions and weaknesses under Known limitations.
+- **Outcome:** the Insights page with risk per customer, forecast and model report.
+
+### 5. Debugging Mongoose 9 under Jest
+- **How AI helped:** suggested a way to isolate the problem.
+- **What I did and checked:** all 18 API tests failed with a hook timeout. A plain Node connection to the same database worked, so the database was fine. Printing the error showed "Missing required sub-document 'driver' in the client metadata document", and npm ls showed Mongoose 9.13.4. I pinned Mongoose to version 8 and all tests passed.
+- **Outcome:** a stable test setup, and a note in Known limitations.
+
+### 6. Interface: layout, dark mode, responsive fixes
+- **How AI helped:** generated the components and stylesheets.
+- **What I did and checked:** reviewed every page in the browser, asked for the dark mode and animated background, and reported layout problems I saw (a wrapping Log out button, amounts overflowing their cards), which were then fixed.
+- **Outcome:** the interface shown in the screenshots.
 ## Testing
 
 45 automated tests in 4 files: authentication and validation, balances, search and filters, deletion rules, data isolation between users, dashboard totals, reminder logic (FIFO, overdue, due today, windows, reminder time), ML unit tests (settlement, leakage, logistic regression, metrics, risk scoring) and insights API tests (model report, risk ranking, forecast). The React UI was tested manually:
@@ -231,6 +244,9 @@ TODO: keep only the activities you really did (3 to 5) and fill every field.
 - No roles, shared access between users, pagination or data import.
 - JWT is stored in localStorage and has no refresh token (7-day lifetime).
 - API tests share state inside a file and must run in order (`--runInBand`).
+- Because payments are matched to the oldest credit first, one old unpaid credit can make later credits look late in the training labels (label noise).
+- Credits that are unpaid and not yet due have no label and are left out of training, so the held-out test set contains fewer recent credits.
+- Day boundaries use UTC, so an entry saved between midnight and 5:30 AM IST without an explicit date can fall on the previous day.
 - Mongoose 9 failed under Jest with a driver handshake error, so the project is pinned to Mongoose 8.
 
 ## Live demo
