@@ -176,7 +176,6 @@ cd server && npm test
 | ![Ledger](docs/screenshots/ledger.png) | ![Reminders](docs/screenshots/reminders.png) |
 | ![Insights](docs/screenshots/insights.png) | ![Model report](docs/screenshots/model-report.png) |
 
-Demo video: TODO add a link (optional)
 
 ## 8. AI development experience
 
