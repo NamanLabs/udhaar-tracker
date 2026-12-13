@@ -4,9 +4,9 @@
 
 ## 1. Problem and description
 
-Small shop owners usually track udhaar in a notebook or in their head. Entries get lost, nobody knows exactly who owes what, follow-ups are forgotten, and there is no way to tell which customers tend to delay payment.
+Small shop owners usually track udhaar in a notebook or in their head. Entries get lost, nobody knows exactly who owes what, follow ups are forgotten, and there is no way to tell which customers tend to delay payment.
 
-Udhaar Tracker keeps a ledger per customer and supplier, calculates balances automatically, reminds you what to collect or pay and by when, and uses a machine-learning model trained on the shop's own payment history to predict late payments and forecast the next 30 days of cash flow.
+Udhaar Tracker keeps a ledger per customer and supplier, calculates balances automatically, reminds you what to collect or pay and by when, and uses a machine learning model trained on the shop's own payment history to predict late payments and forecast the next 30 days of cash flow.
 
 ## 2. Features
 
@@ -21,11 +21,11 @@ Udhaar Tracker keeps a ledger per customer and supplier, calculates balances aut
 - Overdue, due today and upcoming payments, to collect and to pay
 - Browser alerts at the reminder time you set (default 9:00 AM) while the app is open
 - Priority view: amount multiplied by predicted chance of paying late
-- One-click WhatsApp message (prefilled click-to-chat link) and call link
+- Oneclick WhatsApp message (prefilled click-to-chat link) and call link
 
 **AI insights**
-- Late-payment risk per customer (low, medium, high) with plain-language reasons
-- 30-day cash-flow forecast: money likely on time, likely late, and payables to suppliers
+- Late-payment risk per customer (low, medium, high) with plain language reasons
+- 30 day cash flow forecast: money likely on time, likely late, and payables to suppliers
 - Model report: AUC, accuracy against a baseline, precision, recall, F1, confusion matrix, feature importance
 
 **Other**
@@ -39,7 +39,7 @@ Udhaar Tracker keeps a ledger per customer and supplier, calculates balances aut
 | Layer | Tools |
 |---|---|
 | Database | MongoDB, Mongoose 8 |
-| Backend | Node.js, Express, JWT, bcryptjs, express-validator |
+| Backend | Node.js, Express, JWT, bcryptjs, express validator |
 | Frontend | React 18, React Router, Vite, plain CSS |
 | Machine learning | Logistic regression written from scratch in JavaScript (no ML library) |
 | Testing | Jest, Supertest |
@@ -181,7 +181,7 @@ cd server && npm test
 
 **Code0.** I installed the Code0 extension as required, but I could not use it. Every prompt in the Code0 chat returned "Not logged in - Please run /login", and the /login command is not available inside the chat ("/login isn't available in this environment"). A screenshot of the error is in docs/code0/login-error.png. Because of this I have no Code0 sessions to report, and I have not listed any below.
 
-**What I used instead.** I used a general-purpose AI assistant throughout the project for planning, first drafts of code, reviews and debugging help. It produced first drafts of most of the code from my requirements. My own part was the product decisions, running everything, testing, debugging, and deciding what to keep. Section 9 lists the main tasks and, for each one, what I checked myself.
+**What I used instead.** I used a general purpose AI assistant throughout the project for planning, first drafts of code, reviews and debugging help. It produced first drafts of most of the code from my requirements. My own part was the product decisions, running everything, testing, debugging, and deciding what to keep. Section 9 lists the main tasks and, for each one, what I checked myself.
 
 **What I decided.** I rejected my first idea (a generic issue tracker) because it did not solve a real problem, and chose a credit (udhaar) ledger for small shopkeepers. I then decided on reminders with due dates and times, supplier payables, a machine-learning layer for late-payment risk, WhatsApp reminders, statement export, dark mode and a responsive layout.
 
@@ -206,12 +206,12 @@ cd server && npm test
 
 ### 4. Late-payment risk model and cash-flow forecast
 - **How AI helped:** drafted the feature engineering, the logistic regression and the evaluation code.
-- **What I did and checked:** ran the 11 ML unit tests (FIFO settlement, leakage, metrics, risk scoring), seeded demo data and read the held-out results: AUC 0.767 and accuracy 0.776 against a 0.597 majority-class baseline. I documented that the demo data is synthetic and listed the modelling assumptions and weaknesses under Known limitations.
+- **What I did and checked:** ran the 11 ML unit tests (FIFO settlement, leakage, metrics, risk scoring), seeded demo data and read the held out results: AUC 0.767 and accuracy 0.776 against a 0.597 majority class baseline. I documented that the demo data is synthetic and listed the modelling assumptions and weaknesses under Known limitations.
 - **Outcome:** the Insights page with risk per customer, forecast and model report.
 
 ### 5. Debugging Mongoose 9 under Jest
 - **How AI helped:** suggested a way to isolate the problem.
-- **What I did and checked:** all 18 API tests failed with a hook timeout. A plain Node connection to the same database worked, so the database was fine. Printing the error showed "Missing required sub-document 'driver' in the client metadata document", and npm ls showed Mongoose 9.13.4. I pinned Mongoose to version 8 and all tests passed.
+- **What I did and checked:** all 18 API tests failed with a hook timeout. A plain Node connection to the same database worked, so the database was fine. Printing the error showed "Missing required sub document 'driver' in the client metadata document", and npm ls showed Mongoose 9.13.4. I pinned Mongoose to version 8 and all tests passed.
 - **Outcome:** a stable test setup, and a note in Known limitations.
 
 ### 6. Interface: layout, dark mode, responsive fixes
@@ -229,25 +229,22 @@ cd server && npm test
 - [ ] Priority sort, WhatsApp link, call link
 - [ ] Insights: forecast, risk list, model report
 - [ ] CSV export and print statement
-- [ ] Dark and light mode, phone-width layout
+- [ ] Dark and light mode, phone width layout
 - [ ] Wrong password, negative amount and empty name show clear errors
 
 ## Known limitations
 
-- The demo data is synthetic. The model needs real history (at least 40 settled or overdue credits with due dates) to be meaningful; below that it falls back to a simple rule-based score.
-- Credits without a due date are modelled with a 30-day term (an assumption).
-- Reminders are in-app and browser notifications that work only while the app is open. SMS, WhatsApp API or email would need a background scheduler and a provider. The WhatsApp button only opens a prefilled chat.
+- The demo data is synthetic. The model needs real history (at least 40 settled or overdue credits with due dates) to be meaningful; below that it falls back to a simple rule based score.
+- Credits without a due date are modelled with a 30 day term (an assumption).
+- Reminders are in app and browser notifications that work only while the app is open. SMS, WhatsApp API or email would need a background scheduler and a provider. The WhatsApp button only opens a prefilled chat.
 - The risk model is trained per request from the user's own ledger; there is no caching, so very large ledgers would need a stored model.
 - Payments are matched to the oldest credit automatically. There is no manual allocation per entry.
 - "Today" is the server's local date, so a server in another timezone can shift a reminder by a day.
 - No roles, shared access between users, pagination or data import.
-- JWT is stored in localStorage and has no refresh token (7-day lifetime).
+- JWT is stored in localStorage and has no refresh token (7 day lifetime).
 - API tests share state inside a file and must run in order (`--runInBand`).
 - Because payments are matched to the oldest credit first, one old unpaid credit can make later credits look late in the training labels (label noise).
-- Credits that are unpaid and not yet due have no label and are left out of training, so the held-out test set contains fewer recent credits.
+- Credits that are unpaid and not yet due have no label and are left out of training, so the held out test set contains fewer recent credits.
 - Day boundaries use UTC, so an entry saved between midnight and 5:30 AM IST without an explicit date can fall on the previous day.
 - Mongoose 9 failed under Jest with a driver handshake error, so the project is pinned to Mongoose 8.
 
-## Live demo
-
-TODO add a link if deployed.
