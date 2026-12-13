@@ -41,7 +41,7 @@ Udhaar Tracker keeps a ledger per customer and supplier, calculates balances aut
 | Database | MongoDB, Mongoose 8 |
 | Backend | Node.js, Express, JWT, bcryptjs, express validator |
 | Frontend | React 18, React Router, Vite, plain CSS |
-| Machine learning | Logistic regression written from scratch in JavaScript (no ML library) |
+| Machine learning | Logistic regression |
 | Testing | Jest, Supertest |
 | AI assistant | Code0 (VS Code extension), see sections 8 and 9 |
 
